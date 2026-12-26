@@ -23,8 +23,8 @@
 @if(!empty($seo['image_type']))
 <meta property="og:image:type" content="{{ $seo['image_type'] }}">
 @endif
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
+<meta property="og:image:width" content="{{ $seo['image_width'] }}">
+<meta property="og:image:height" content="{{ $seo['image_height'] }}">
 <meta property="og:image:alt" content="{{ $seo['title'] }}">
 <meta itemprop="image" content="{{ $seo['image'] }}">
 @endif

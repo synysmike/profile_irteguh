@@ -16,6 +16,8 @@ use App\Http\Controllers\Admin\AdminController;
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/about', [AboutController::class, 'index'])->name('about');
 Route::get('/services', [ServicesController::class, 'index'])->name('services');
+Route::get('/services/produk/{saleTransaction}/thumbnail', [ServicesController::class, 'thumbnailProduk'])->name('services.produk.thumbnail');
+Route::get('/services/jasa/{project}/thumbnail', [ServicesController::class, 'thumbnailJasa'])->name('services.jasa.thumbnail');
 Route::get('/services/produk/{saleTransaction}', [ServicesController::class, 'showProduk'])->name('services.produk');
 Route::get('/services/jasa/{project}', [ServicesController::class, 'showJasa'])->name('services.jasa');
 Route::post('/services/checkout', [ServicesController::class, 'checkout'])

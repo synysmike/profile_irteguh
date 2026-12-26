@@ -13,6 +13,8 @@ class SeoMeta
      *     description?: string|null,
      *     url?: string|null,
      *     image?: string|null,
+     *     image_width?: int|null,
+     *     image_height?: int|null,
      *     type?: string|null,
      *     keywords?: string|null,
      *     robots?: string|null,
@@ -27,6 +29,8 @@ class SeoMeta
      *     url: string,
      *     image: ?string,
      *     image_type: ?string,
+     *     image_width: int,
+     *     image_height: int,
      *     image_is_https: bool,
      *     type: string,
      *     keywords: ?string,
@@ -51,13 +55,16 @@ class SeoMeta
         );
 
         $image = self::absoluteImage($overrides['image'] ?? null) ?? self::fallbackImage();
+        $imageMeta = self::imageFileMeta($image);
 
         return [
             'title' => $title !== '' ? $title : $siteName,
             'description' => $description,
             'url' => self::absoluteUrl($overrides['url'] ?? url()->current()),
             'image' => $image,
-            'image_type' => self::mimeFromUrl($image),
+            'image_type' => $imageMeta['mime'] ?? self::mimeFromUrl($image),
+            'image_width' => (int) ($overrides['image_width'] ?? $imageMeta['width'] ?? 1200),
+            'image_height' => (int) ($overrides['image_height'] ?? $imageMeta['height'] ?? 630),
             'image_is_https' => $image ? str_starts_with($image, 'https://') : false,
             'type' => (string) ($overrides['type'] ?? 'website'),
             'keywords' => self::normalizeKeywords($overrides['keywords'] ?? null),
@@ -157,6 +164,50 @@ class SeoMeta
             str_ends_with($path, '.jpg'), str_ends_with($path, '.jpeg') => 'image/jpeg',
             default => 'image/jpeg',
         };
+    }
+
+    /**
+     * @return array{width?: int, height?: int, mime?: string}
+     */
+    public static function imageFileMeta(?string $url): array
+    {
+        $local = self::localPathFromUrl($url);
+        if (! $local || ! is_file($local)) {
+            return [];
+        }
+
+        $info = @getimagesize($local);
+        if (! $info) {
+            return [];
+        }
+
+        return [
+            'width' => (int) $info[0],
+            'height' => (int) $info[1],
+            'mime' => (string) ($info['mime'] ?? self::mimeFromUrl($url)),
+        ];
+    }
+
+    public static function localPathFromUrl(?string $url): ?string
+    {
+        $url = trim((string) $url);
+        if ($url === '') {
+            return null;
+        }
+
+        $path = parse_url($url, PHP_URL_PATH) ?: $url;
+        $path = '/'.ltrim((string) $path, '/');
+
+        if (str_starts_with($path, '/storage/')) {
+            $relative = ltrim(substr($path, strlen('/storage/')), '/');
+            $full = storage_path('app/public/'.$relative);
+
+            return is_file($full) ? $full : null;
+        }
+
+        $public = public_path(ltrim($path, '/'));
+
+        return is_file($public) ? $public : null;
     }
 
     public static function preferHttps(string $url): string
