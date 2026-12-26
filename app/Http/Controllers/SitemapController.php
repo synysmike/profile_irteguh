@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\News;
 use App\Models\Project;
 use App\Models\Sale;
+use App\Models\SaleTransaction;
 use Illuminate\Http\Response;
 
 class SitemapController extends Controller
@@ -44,6 +45,30 @@ class SitemapController extends Controller
         foreach ($static as $item) {
             $urls[] = $item + ['lastmod' => now()->toAtomString()];
         }
+
+        SaleTransaction::layananPublic()
+            ->orderByDesc('updated_at')
+            ->get(['id', 'updated_at'])
+            ->each(function (SaleTransaction $item) use (&$urls) {
+                $urls[] = [
+                    'loc' => route('services.produk', $item->id),
+                    'lastmod' => optional($item->updated_at)->toAtomString() ?: now()->toAtomString(),
+                    'changefreq' => 'weekly',
+                    'priority' => '0.8',
+                ];
+            });
+
+        Project::layananPublic()
+            ->orderByDesc('updated_at')
+            ->get(['id', 'updated_at'])
+            ->each(function (Project $project) use (&$urls) {
+                $urls[] = [
+                    'loc' => route('services.jasa', $project->id),
+                    'lastmod' => optional($project->updated_at)->toAtomString() ?: now()->toAtomString(),
+                    'changefreq' => 'weekly',
+                    'priority' => '0.8',
+                ];
+            });
 
         Project::portfolioPublic()
             ->whereNotNull('slug')

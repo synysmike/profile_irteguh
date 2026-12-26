@@ -107,6 +107,7 @@ Lihat requirement: [prd.md](prd.md) §4.
 - [x] Tambah flag tampil di Layanan Kami pada alokasi stok + checklist/toggle + pilih kategori di tabel Alokasi Stok
 - [x] Tambah flag/tombol tampil di Layanan Kami pada daftar Project (kolom aksi) + pilih kategori
 - [x] Katalog publik: produk = alokasi di-flag (`unit_price`); jasa = project di-flag (harga = total project)
+- [x] Halaman detail item Layanan Kami (`/services/produk/{id}`, `/services/jasa/{id}`) + SEO/OG untuk share WA
 - [x] Filter chip Layanan Kami memakai `services` aktif + `service_id` item
 - [x] Validasi qty keranjang produk ≤ sisa qty alokasi (UI keranjang)
 - [x] Putuskan checkout jasa: **jangan** pakai project etalase; **buat draft Project baru** yang serupa (salinan template) + `customer_id` dari pemesan

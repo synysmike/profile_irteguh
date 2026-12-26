@@ -90,7 +90,7 @@
                          data-max-qty="{{ $item['max_qty'] }}"
                          data-service-title="{{ $item['service_title'] }}"
                          data-search="{{ strtolower($item['name'] . ' ' . $item['description'] . ' ' . $item['service_title'] . ' ' . $item['source_type']) }}">
-                    <div class="relative aspect-square bg-gradient-to-br from-white/10 via-purple-500/10 to-white/5 flex items-center justify-center">
+                    <a href="{{ $item['url'] }}" class="relative aspect-square bg-gradient-to-br from-white/10 via-purple-500/10 to-white/5 flex items-center justify-center">
                         @if($item['service_icon'])
                         <div class="text-4xl md:text-5xl opacity-80 select-none">{{ $item['service_icon'] }}</div>
                         @else
@@ -101,14 +101,14 @@
                         <span class="absolute top-2 left-2 text-[10px] uppercase tracking-wide px-2 py-0.5 rounded-md bg-black/40 text-white/90 border border-white/10">
                             {{ $item['source_type'] }}
                         </span>
-                    </div>
+                    </a>
                     <div class="p-3 flex flex-col flex-1 min-w-0">
                         <div class="text-[11px] text-purple-200/80 truncate mb-1">{{ $item['service_title'] }}</div>
                         <h3 class="text-sm md:text-[15px] font-semibold text-white leading-snug mb-2 break-words overflow-hidden [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:2] min-h-[2.5rem]">
-                            {{ $item['name'] }}
+                            <a href="{{ $item['url'] }}" class="hover:text-purple-200 transition">{{ $item['name'] }}</a>
                         </h3>
                         <p class="text-[11px] text-white/45 mb-2 overflow-hidden [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:2] hidden md:block">
-                            {{ $item['description'] }}
+                            <a href="{{ $item['url'] }}" class="hover:text-white/70">{{ $item['description'] }}</a>
                         </p>
                         @if($item['rating'] !== null || $item['sold'] !== null)
                         <div class="flex items-center gap-1 text-[11px] text-white/55 mb-2">
@@ -630,6 +630,10 @@
     renderCartItems();
     filterCatalog();
     syncCompanyField();
+    try {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('cart') === '1') openCart();
+    } catch (e) {}
 })();
 </script>
 @endpush
