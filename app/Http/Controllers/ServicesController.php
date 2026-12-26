@@ -58,6 +58,20 @@ class ServicesController extends Controller
         );
     }
 
+    public function ogProduk(SaleTransaction $saleTransaction, string $ext, LayananCatalogService $catalogService)
+    {
+        return $catalogService->thumbnailResponse(
+            $catalogService->productDetail($saleTransaction->id)
+        );
+    }
+
+    public function ogJasa(Project $project, string $ext, LayananCatalogService $catalogService)
+    {
+        return $catalogService->thumbnailResponse(
+            $catalogService->jasaDetail($project->id)
+        );
+    }
+
     public function checkout(Request $request, LayananCheckoutService $checkout)
     {
         $validated = $request->validate([

@@ -210,10 +210,9 @@ class LayananCatalogService
             $detail['name'].' — '.$price.' / '.$detail['unit'].'. '.$detail['body']
         );
 
-        $sourceImage = $detail['image'] ?? SeoMeta::fallbackImage();
-        $imageMeta = SeoMeta::imageFileMeta($sourceImage);
+        $shareImage = app(OgShareImage::class)->ensure($detail);
 
-        $payload = [
+        return [
             'title' => $detail['name'].' - '.$appName,
             'description' => $description,
             'keywords' => collect([
@@ -223,32 +222,24 @@ class LayananCatalogService
                 $appName,
             ])->filter()->unique()->implode(', '),
             'url' => $detail['url'],
-            'image' => $this->shareThumbnailUrl($detail) ?: ($detail['share_image'] ?: ($detail['image'] ?? null)),
+            'image' => $shareImage['url'],
+            'image_type' => $shareImage['mime'],
+            'image_width' => $shareImage['width'],
+            'image_height' => $shareImage['height'],
             'type' => 'website',
             'published_time' => optional($detail['updated_at'] ?? null)?->toIso8601String(),
         ];
-
-        if (! empty($imageMeta['width']) && ! empty($imageMeta['height'])) {
-            $payload['image_width'] = $imageMeta['width'];
-            $payload['image_height'] = $imageMeta['height'];
-        }
-
-        return $payload;
     }
 
     public function thumbnailResponse(array $detail)
     {
-        $source = $detail['image'] ?? null;
-        $local = SeoMeta::localPathFromUrl($source) ?: SeoMeta::localPathFromUrl(SeoMeta::fallbackImage());
+        $shareImage = app(OgShareImage::class)->ensure($detail);
 
-        abort_unless($local && is_file($local), 404);
+        abort_unless(is_file($shareImage['path']), 404);
 
-        $info = @getimagesize($local);
-        $mime = $info['mime'] ?? (mime_content_type($local) ?: 'image/jpeg');
-
-        return response()->file($local, [
-            'Content-Type' => $mime,
-            'Content-Disposition' => 'inline; filename="thumbnail"',
+        return response()->file($shareImage['path'], [
+            'Content-Type' => $shareImage['mime'],
+            'Content-Disposition' => 'inline; filename="og.'.$shareImage['extension'].'"',
             'Cache-Control' => 'public, max-age=86400',
             'X-Content-Type-Options' => 'nosniff',
         ]);
@@ -440,11 +431,6 @@ class LayananCatalogService
 
     public function shareThumbnailUrl(array $detail): ?string
     {
-        $version = optional($detail['updated_at'] ?? null)?->timestamp ?: time();
-        $route = ($detail['source_type'] ?? '') === 'produk'
-            ? route('services.produk.thumbnail', $detail['source_id'])
-            : route('services.jasa.thumbnail', $detail['source_id']);
-
-        return $route.'?v='.$version;
+        return app(OgShareImage::class)->ensure($detail)['url'] ?? null;
     }
 }

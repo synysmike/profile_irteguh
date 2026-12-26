@@ -14,7 +14,16 @@ class TrackVisitor
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if ($request->is('admin/*') || $request->ajax() || $request->is('login') || $request->is('logout')) {
+        if (
+            $request->is('admin/*')
+            || $request->ajax()
+            || $request->is('login')
+            || $request->is('logout')
+            || $request->is('services/*/thumbnail')
+            || $request->is('services/*/og.jpg')
+            || $request->is('services/*/og.jpeg')
+            || $request->is('services/*/og.png')
+        ) {
             return $next($request);
         }
 

@@ -35,5 +35,7 @@ storage/logs/*
 storage/framework/cache/*
 storage/framework/sessions/*
 storage/framework/views/*
+storage/app/og-share/*
+storage/app/public/og-share/*
 bootstrap/cache/*
 !bootstrap/cache/.gitignore
